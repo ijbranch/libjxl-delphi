@@ -12,8 +12,7 @@ or the JPEG committee. "JPEG XL" and "libjxl" refer to their work; problems in l
 - **Delphi 13 (RAD Studio 13 Florence) or later**, VCL, **Win32 and Win64**.
 - **libjxl 0.12.0 or later.** Binding 1.1.0 is tested against the official libjxl **v0.13.0** Windows release
   (x64 and x86), and against v0.12.0 for the minimum.
-- Depends only on the Delphi RTL and VCL (the package requires `rtl`, `vcl` and `vclimg`). The tests use DUnitX, which
-  ships with Delphi.
+- Depends only on the Delphi RTL and VCL (the package requires `rtl`, `vcl` and `vclimg`).
 - Licence: BSD 3-Clause (`LICENSE`). libjxl is licensed separately; see [Licences](#licences).
 
 ## Layout
@@ -27,10 +26,9 @@ or the JPEG committee. "JPEG XL" and "libjxl" refer to their work; problems in l
 | `Source/Jxl.Api.Cms.pas` | `cms.h` (`JxlGetDefaultCms`) |
 | `Source/Jxl.Graphic.pas` | `TJxlImage` (a `TBitmap` registered for `.jxl`) and one-call routines |
 | `Packages/LibJxl.dpk` | Runtime-only package containing all six units |
-| `Tests/LibJxlTests.dpr` | DUnitX console test runner |
 | `Demos/JxlViewer/JxlViewer.dpr` | VCL demo: a JPEG XL viewer and converter |
-| `LibJxl.groupproj` | Project group: the package, the tests and the demo |
-| `CopyJxlDlls.ps1` | Post-build step of the tests and the demo: copies the libjxl DLLs next to the executable |
+| `LibJxl.groupproj` | Project group: the package and the demo |
+| `CopyJxlDlls.ps1` | Post-build step of the demo: copies the libjxl DLLs next to the executable |
 | `SingleDll/Build-JxlDll.ps1` | Builds libjxl as one self-contained `jxl.dll` from an unmodified release (with `jxl_dll.cmake`, `jxl_version.rc.in`) |
 | `LICENSE`, `THIRD-PARTY-NOTICES.md`, `third-party/libjxl/` | This binding's licence; libjxl's licence and patent grant |
 
@@ -255,34 +253,12 @@ frame within the limits.
 taking bytes have overloads with a `TJxlLimits` parameter, and `TJxlImage.Limits` holds an image's own (copied from
 the defaults when it is created, so `TPicture` uses the defaults). Every field must be positive.
 
-## Building and running the tests
+## Tests
 
-1. Get libjxl's DLLs for the platform (above) and set **`LIBJXL_BIN`** to the folder holding them: the extracted
-   release archive (its `x64-windows\bin` / `x86-windows\bin` is found), a vcpkg `installed\<triplet>` folder, a CMake
-   build folder, or the folder holding `jxl.dll`. For both platforms at once, set `LIBJXL_BIN_WIN64` and
-   `LIBJXL_BIN_WIN32` instead. Only DLLs built for the platform being built are taken.
-2. Get the test data: a checkout of libjxl (`git clone https://github.com/libjxl/libjxl` and
-   `git submodule update --init testdata`), with **`LIBJXL_TESTDATA`** set to its `testdata` folder. Optionally,
-   clone [libjxl/conformance](https://github.com/libjxl/conformance) and set **`JXL_CONFORMANCE`** to its
-   `testcases` folder. When this folder sits inside a libjxl checkout, both are also found by walking up from the test
-   executable (`testdata\jxl`, `test-images\conformance\testcases`).
-3. In Delphi 13, open `LibJxl.groupproj`, or build `Packages/LibJxl.dproj` (Win32 and Win64) and
-   `Tests/LibJxlTests.dproj`. The test project's post-build step runs `CopyJxlDlls.ps1`, which copies the DLLs from
-   `LIBJXL_BIN` next to the executable (with `-SourceDir` it can be run by hand), says which DLLs it copied and whether
-   the Visual C++ runtime they need is installed, and reports, without failing the build, when it finds none.
-4. Run `Tests/Win64/Release/LibJxlTests.exe` (or `Win32`). It writes `LibJxlTests-results.xml` (NUnit format) beside
-   itself. Tests whose data is missing are reported as ignored, with a message naming the variable to set.
-
-The suite (104 tests) covers record layouts and every enumerator value against the C headers, the library checks
-(safe loading, export tables, version, both DLL layouts through `JxlCheckLibraryFolder`), the memory budget and every
-resource limit, the JPEG pre-check, decoding against reference PNGs, lossless and lossy encoding, lossless JPEG
-recompression with byte-exact reconstruction, `TPicture` integration, corrupt input, the colour encoding
-`JxlReadInfo` reports, and cancellation (before the call, from another thread during an encode, a decode and a
-validation, the runner's contract with libjxl, and that an encoder cancelled mid-way releases every byte of its
-memory budget). A cross-check fixture decodes the same files through the binding and through Windows' own JPEG XL
-codec (WIC, from Microsoft's JPEG XL Image Extension) and compares the pixels; without a WIC JPEG XL decoder those
-tests are reported as ignored. An optional fixture runs a selection of libjxl's conformance cases (alpha, animation,
-CMYK, JPEG reconstruction, progressive, greyscale, 32-bit float, a large VarDCT photo).
+The binding is developed against a DUnitX suite (104 tests: record layouts and enumerator values against the C
+headers, safe loading, every resource limit, decoding against reference images, lossless and lossy encoding,
+byte-exact JPEG reconstruction, cancellation, and a cross-check against Windows' own JPEG XL codec).  It is
+built with the maintainer's own test tooling, so it is not published in this repository.
 
 ## The demo: JxlViewer
 

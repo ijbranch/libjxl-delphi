@@ -6,9 +6,6 @@
         <Projects Include="Packages\LibJxl.dproj">
             <Dependencies/>
         </Projects>
-        <Projects Include="Tests\LibJxlTests.dproj">
-            <Dependencies/>
-        </Projects>
         <Projects Include="Demos\JxlViewer\JxlViewer.dproj">
             <Dependencies/>
         </Projects>
@@ -29,15 +26,6 @@
     <Target Name="LibJxl:Make">
         <MSBuild Projects="Packages\LibJxl.dproj" Targets="Make"/>
     </Target>
-    <Target Name="LibJxlTests">
-        <MSBuild Projects="Tests\LibJxlTests.dproj"/>
-    </Target>
-    <Target Name="LibJxlTests:Clean">
-        <MSBuild Projects="Tests\LibJxlTests.dproj" Targets="Clean"/>
-    </Target>
-    <Target Name="LibJxlTests:Make">
-        <MSBuild Projects="Tests\LibJxlTests.dproj" Targets="Make"/>
-    </Target>
     <Target Name="JxlViewer">
         <MSBuild Projects="Demos\JxlViewer\JxlViewer.dproj"/>
     </Target>
@@ -48,13 +36,13 @@
         <MSBuild Projects="Demos\JxlViewer\JxlViewer.dproj" Targets="Make"/>
     </Target>
     <Target Name="Build">
-        <CallTarget Targets="LibJxl;LibJxlTests;JxlViewer"/>
+        <CallTarget Targets="LibJxl;JxlViewer"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="LibJxl:Clean;LibJxlTests:Clean;JxlViewer:Clean"/>
+        <CallTarget Targets="LibJxl:Clean;JxlViewer:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="LibJxl:Make;LibJxlTests:Make;JxlViewer:Make"/>
+        <CallTarget Targets="LibJxl:Make;JxlViewer:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>
